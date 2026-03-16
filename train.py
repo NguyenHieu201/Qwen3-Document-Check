@@ -39,8 +39,8 @@ if __name__ == "__main__":
 
     max_seq_length = 32768
     lora_rank = 32
-    batch_size = 2
-    grad_steps = 8
+    batch_size = 16
+    grad_steps = 4
     num_epochs = 20
     
     
@@ -90,12 +90,12 @@ if __name__ == "__main__":
     
     # trainer
     trainer = SFTTrainer(
-        outut_dir="/content/checkpoints/",
         model = model,
         tokenizer = tokenizer,
         train_dataset = train_ds,
         eval_dataset = test_ds, # Can set up evaluation!
         args = SFTConfig(
+            output_dir="/content/checkpoints2/",
             dataset_text_field = "text",
             per_device_train_batch_size = batch_size,
             gradient_accumulation_steps = grad_steps, # Use GA to mimic batch size!
@@ -110,6 +110,7 @@ if __name__ == "__main__":
             seed = 3407,
             report_to = "none", # Use TrackIO/WandB etc
             padding_free  = True, # Set to True if > 17 GB VRAM
+            save_strategy="epoch"
         ),
     )
     

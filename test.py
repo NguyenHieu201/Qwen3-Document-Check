@@ -3,10 +3,11 @@ import torch
 from datasets import load_dataset
 import pandas as pd
 import os
+from transformers import TextStreamer
 
 system_prompt = open("./system_prompt.md", "r").read()
 
-CHECKPOINT_DIR = "/content/checkpoints/checkpoint-60"
+CHECKPOINT_DIR = "/content/drive/MyDrive/qwen3_checkpoints/checkpoint-340/"
 MAX_SEQ_LENGTH = 32768
 MAX_NEW_TOKENS = 8192
 OUTPUT_CSV = "/content/Qwen3-Document-Check/test_output.csv"
@@ -42,6 +43,7 @@ def run_inference(model, tokenizer, html: str) -> str:
             temperature=0.0,
             do_sample=False,
             pad_token_id=tokenizer.eos_token_id,
+            streamer = TextStreamer(tokenizer, skip_prompt=True),
         )
     generated = output_ids[0][inputs["input_ids"].shape[1]:]
     return tokenizer.decode(generated, skip_special_tokens=True).strip()
@@ -50,7 +52,7 @@ def run_inference(model, tokenizer, html: str) -> str:
 if __name__ == "__main__":
     model, tokenizer = load_model(CHECKPOINT_DIR)
 
-    data_files = {"test": "/content/dataset/ver1/test.csv"}
+    data_files = {"test": "/content/ver1/test.csv"}
     test_ds = load_dataset("csv", data_files=data_files)["test"]
     
     records = []
@@ -59,6 +61,7 @@ if __name__ == "__main__":
         expected = row.get("output", "")
         print(f"[{i+1}/{len(test_ds)}] Running inference...")
         prediction = run_inference(model, tokenizer, html)
+        print(prediction)
         records.append({
             "index": i,
             "html": html,
@@ -66,8 +69,6 @@ if __name__ == "__main__":
             "predicted_output": prediction,
         })
         
-        if i >= 5:
-            break
 
     df = pd.DataFrame(records)
     df.to_csv(OUTPUT_CSV, index=False)

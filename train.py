@@ -10,8 +10,8 @@ from data_processing import generate_conversation
 
 def get_dataset():
     data_files = {
-        "train": "/content/dataset/ver1/train.csv",
-        "test": "/content/dataset/ver1/test.csv"
+        "train": "/content/ver1/train.csv",
+        "test": "/content/ver1/test.csv"
     }
     dataset = load_dataset("csv", data_files=data_files)
     train_ds = dataset["train"]
@@ -39,7 +39,7 @@ if __name__ == "__main__":
 
     max_seq_length = 32768
     lora_rank = 32
-    batch_size = 16
+    batch_size = 2
     grad_steps = 4
     num_epochs = 20
     
@@ -95,7 +95,7 @@ if __name__ == "__main__":
         train_dataset = train_ds,
         eval_dataset = test_ds, # Can set up evaluation!
         args = SFTConfig(
-            output_dir="/content/checkpoints2/",
+            output_dir="/content/drive/MyDrive/qwen3_checkpoints/",
             dataset_text_field = "text",
             per_device_train_batch_size = batch_size,
             gradient_accumulation_steps = grad_steps, # Use GA to mimic batch size!

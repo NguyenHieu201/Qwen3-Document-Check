@@ -16,7 +16,7 @@ if __name__ == "__main__":
     
     
     model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name = "/content/checkpoints/checkpoint-60",
+        model_name = "/content/drive/MyDrive/qwen3_checkpoints/checkpoint-340/",
         max_seq_length = max_seq_length,   # Context length - can be longer, but uses more memory
         load_in_4bit = True,     # 4bit uses much less memory
         load_in_8bit = False,    # A bit more accurate, uses 2x memory
